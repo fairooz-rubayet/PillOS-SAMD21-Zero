@@ -8,7 +8,7 @@
 **PillOS on the Microchip SAMD21G18A (Arduino Zero, Seeed XIAO SAMD21).**
 Bare metal — no ASF, no Arduino core, no CMSIS pack — with a preemptive
 kernel, interactive SERCOM shell, heartbeat LED, and optional OLED
-dashboard. One port in the [PillOS family](https://github.com/jayemabu-spec/PillOS);
+dashboard. One port in the [PillOS family](https://github.com/fairooz-rubayet/PillOS);
 shared kernel/shell core, SAMD21-specific board layer. See
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
