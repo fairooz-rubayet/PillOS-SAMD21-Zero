@@ -36,7 +36,7 @@ Porting PillOS to another Cortex-M is mostly rewriting `port.c`.
 - **PendSV** is the context switch. Hardware entry pushes
   `r0-r3, r12, lr, pc, xPSR` on the task's **PSP** stack; the handler
   additionally saves `r4-r11` (`stmdb`), stores the PSP in the outgoing
-  TCB (sp is TCB word 0 — `port.c` relies on this), calls
+  TCB (sp is TCB word 0, `port.c` relies on this), calls
   `kernel_pick_next()` (C), restores the next task's `r4-r11`, loads its
   PSP, sets `CONTROL.SPSEL`, and `bx lr` (the exception return pops the
   hardware frame and lands in the new task).
@@ -51,7 +51,7 @@ Porting PillOS to another Cortex-M is mostly rewriting `port.c`.
 - **Priorities (the subtle bit):** PendSV and SysTick are both set to the
   lowest priority (`0xFF`). Equal priorities don't preempt each other, so
   a PendSV pended from inside SysTick only executes *after* SysTick
-  returns to thread mode — meaning PendSV always interrupts a thread
+  returns to thread mode, meaning PendSV always interrupts a thread
   (PSP) context, never a handler context. That keeps exactly one
   `EXC_RETURN` shape (Thread/PSP) in play.
 - **The first switch** is the one exception: boot code runs on MSP and
@@ -79,8 +79,7 @@ low addr  └─────────────────────┘
 ### Stack accounting
 
 Every carved stack is painted `0xA5A5A5A5` at creation. The `tasks`
-command scans from the stack base counting surviving paint words —
-everything below the first overwritten word is "used". It's a high-water
+command scans from the stack base counting surviving paint words, everything below the first overwritten word is "used". It's a high-water
 estimate, not a proof, but it catches 90% of stack overflows while
 developing. (Tasks that return are parked in the trampoline forever:
 static kernels don't do task teardown.)
@@ -93,23 +92,23 @@ static kernels don't do task teardown.)
 | RAM | `0x20000000` | 32 KiB | `.data`/`.bss` (TCBs, 12 KiB stack pool, ring buffers, OLED framebuffer), `_sbrk` heap, initial stack (`_estack = 0x20008000`) |
 
 Measured reference build: **19,528 B flash (7.5%)**, 14,736 B RAM
-reserved statically (45% — ~12 KiB of that is the stack-pool
+reserved statically (45%, ~12 KiB of that is the stack-pool
 *reservation*; actual carved stacks at boot are ~3.8 KiB). Run the shell
 `mem` command for the live numbers on your build.
 
 This build targets the SAMD21G18A (256 KiB flash / 32 KiB RAM) at 8 MHz
 from the internal OSC8M (crystal-free; SERCOM0 clocked from GCLK0).
 The M0+ SCB priority word lives at `0x18` (SHP0), one word earlier than
-M3/M4 — see `kernel.c`/`samd21_regs.h`. Factory bootloaders occupy the
+M3/M4, see `kernel.c`/`samd21_regs.h`. Factory bootloaders occupy the
 first 8 KiB on Zero/XIAO; this image links at 0x0 for SWD flashing
-(or set FLASH ORIGIN 0x2000 to keep a bootloader — see samd21.ld).
+(or set FLASH ORIGIN 0x2000 to keep a bootloader, see samd21.ld).
 
 ## Why no heap in the kernel?
 
 `malloc` failure modes (fragmentation, exhaustion) are miserable to debug
 over a blinking LED. Static TCBs + a bump stack pool make worst-case RAM
 computable at link time, and the `tasks`/`mem` commands surface the real
-usage. newlib's `printf` may still `_sbrk` a few hundred bytes — bounded,
+usage. newlib's `printf` may still `_sbrk` a few hundred bytes, bounded,
 and capped with a 1 KiB stack guard in `board.c`.
 
 ## Why polling TX, IRQ RX?
@@ -171,7 +170,7 @@ static void cmd_hello(int argc, char **argv)
 | File | Responsibility | Target-specific? |
 |---|---|---|
 | `firmware/kernel.c` | TCBs, tick/delay logic, round-robin choice | No (except `wfi`) |
-| `firmware/port.c` | PendSV/SysTick/PRIMASK assembly & glue | **Yes — Cortex-M only** |
+| `firmware/port.c` | PendSV/SysTick/PRIMASK assembly & glue | **Yes, Cortex-M only** |
 | `firmware/board.c` | Clocks, LED pin, newlib stubs | F103-specific |
 | `firmware/uart.c` | USART1, RX ring, `_write` | F103-specific |
 | `firmware/shell.c` | Editor state machine, commands | No |
@@ -184,7 +183,7 @@ static void cmd_hello(int argc, char **argv)
 ## Known limitations & roadmap
 
 - Single console owner; no locking around `printf` (retargeted UART is
-  shared if several tasks print — lines may interleave).
+  shared if several tasks print, lines may interleave).
 - No priorities beyond round-robin; no semaphores/mutexes (yet).
 - Cooperative output of demo tasks is fine; hard-RT guarantees are not
   claimed at 1 kHz tick / 10 ms slices.

@@ -6,7 +6,7 @@
 ![Kernel: preemptive round-robin](https://img.shields.io/badge/Kernel-preemptive%20round--robin-green.svg)
 
 **PillOS on the Microchip SAMD21G18A (Arduino Zero, Seeed XIAO SAMD21).**
-Bare metal — no ASF, no Arduino core, no CMSIS pack — with a preemptive
+Bare metal, no ASF, no Arduino core, no CMSIS pack, with a preemptive
 kernel, interactive SERCOM shell, heartbeat LED, and optional OLED
 dashboard. One port in the [PillOS family](https://github.com/fairooz-rubayet/PillOS);
 shared kernel/shell core, SAMD21-specific board layer. See
@@ -65,8 +65,8 @@ pill>
 | USB-TTL adapter (3.3 V) | console: PA10 (TX) / PA11 (RX) |
 | SSD1306 OLED (optional) | I2C addr `0x3C` on PA08/PA09 |
 
-**Console:** SERCOM0 on **PA10 (TX) / PA11 (RX)** — the Zero's D1/D0
-Serial1 pins — → USB-TTL adapter, GND common, **115200 8N1**.
+**Console:** SERCOM0 on **PA10 (TX) / PA11 (RX)**, the Zero's D1/D0
+Serial1 pins, → USB-TTL adapter, GND common, **115200 8N1**.
 
 **OLED (optional):** VCC→3.3 V, GND→GND, SCL→PA08, SDA→PA09.
 
@@ -93,7 +93,7 @@ Try: `calc (2+3)*4-10/3`, `led blink 200`, `tasks`, `info`.
 ## Clocks (why 8 MHz?)
 
 SAMD21's DFLL48M needs a 32.768 kHz reference (XOSC32K crystal or USB
-SOF) to close the loop at 48 MHz — present on Zero/XIAO but sourced
+SOF) to close the loop at 48 MHz, present on Zero/XIAO but sourced
 differently per board. PillOS deliberately runs from the internal
 OSC8M (8 MHz, GCLK0) so **every** SAMD21 board boots the same image
 with zero configuration. 8 MHz Cortex-M0+ is plenty for the shell and
@@ -147,4 +147,4 @@ gcc -std=c11 -Wall -Wextra -I firmware tests/host_test.c firmware/calc.c -o host
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
